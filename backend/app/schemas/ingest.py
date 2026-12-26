@@ -25,7 +25,7 @@ class IngestRequest(BaseModel):
     label: str | None = None
 
 
-RemoteConnector = Literal["claude_code", "openclaw", "path"]
+RemoteConnector = Literal["claude_code", "openclaw", "grokbot", "path"]
 
 
 class RemoteIngestRequest(BaseModel):

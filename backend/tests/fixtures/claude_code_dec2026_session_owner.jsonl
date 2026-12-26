@@ -1,0 +1,9 @@
+{"type":"session-owner","accountUuid":"acct-live-aaaa-bbbb","organizationUuid":"org-live-cccc-dddd","via":"cli","sessionId":"sess-dec-2026-001"}
+{"type":"user","sessionId":"sess-dec-2026-001","uuid":"u1","timestamp":"2026-12-20T10:00:00Z","message":{"role":"user","content":"Ship the ingest resume path and keep credentials out of the store."}}
+{"type":"assistant","sessionId":"sess-dec-2026-001","uuid":"a1","parentUuid":"u1","timestamp":"2026-12-20T10:00:05Z","message":{"role":"assistant","content":[{"type":"thinking","thinking":"","signature":"sig-empty-abc"},{"type":"text","text":"I will add idempotent event upserts and redact before persist."},{"type":"server_tool_use","id":"tool-1","name":"Read","input":{"path":"backend/app/core/store.py"}},{"type":"advisor_tool_result","tool_use_id":"tool-1","content":"EventStore upserts on event_id."},{"type":"tool_addition","name":"mcp.chroma"}]}}
+{"type":"api-request-start","sessionId":"sess-dec-2026-001","uuid":"api1","timestamp":"2026-12-20T10:00:06Z"}
+{"type":"data-flow-records","sessionId":"sess-dec-2026-001","uuid":"df1","timestamp":"2026-12-20T10:00:07Z","records":[{"from":"planner","to":"worker"}]}
+{"type":"atis-latch","sessionId":"sess-dec-2026-001","uuid":"atis1","timestamp":"2026-12-20T10:00:08Z","state":"armed"}
+{"type":"cost-state","sessionId":"sess-dec-2026-001","uuid":"cost1","timestamp":"2026-12-20T10:00:09Z","totalCostUsd":0.12,"inputTokens":800,"outputTokens":220}
+{"type":"tools-used","sessionId":"sess-dec-2026-001","uuid":"tu1","timestamp":"2026-12-20T10:00:10Z","tools":["Read","mcp.chroma"]}
+{"type":"last-prompt","sessionId":"sess-dec-2026-001","uuid":"lp1","timestamp":"2026-12-20T10:00:11Z","lastPrompt":"Ship the ingest resume path and keep credentials out of the store."}

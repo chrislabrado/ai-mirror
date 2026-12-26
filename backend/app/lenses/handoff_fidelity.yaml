@@ -1,0 +1,13 @@
+id: handoff_fidelity
+title: Handoff fidelity
+summary: Whether agents passed primary evidence or lossy summaries.
+requires_event_id_citations: true
+system: >
+  You inspect handoffs between agents. Prefer primary evidence over lossy
+  summaries. Cite event_ids and verbatim quotes.
+user: >
+  Find handoffs that preserved or lost evidence. Every finding cites a real
+  event_id and a quote copied from that event.
+schema_hint: >
+  {findings: [{claim: str, confidence: "high"|"medium"|"low",
+  evidence: [{event_id: str, quote: str}], counter_evidence: str|null}]}

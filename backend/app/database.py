@@ -47,7 +47,14 @@ async def get_db() -> AsyncIterator[AsyncSession]:
 
 async def init_db() -> None:
     """Create tables for first-run / dev environments. Production uses Alembic."""
+    from pathlib import Path
+
     from app import models  # noqa: F401 — register mappers
+
+    if settings.database_url.startswith("sqlite"):
+        raw = settings.database_url.split("///", 1)[-1]
+        Path(raw).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
+    Path(settings.event_store_path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

@@ -1,121 +1,90 @@
-# AI Mirror
+# Evidence Desk (AI Mirror)
 
-Privacy-first, local-first personal second-brain and self-reflection engine. It ingests your conversation history from every major AI platform (or pulls it itself from local sources), normalises it, builds temporal tables + a knowledge graph + embeddings, and delivers **evidence-verified, adversarially-reviewed** analysis of your own thinking.
+Local-first desktop app for reading your own late-2026 agent transcripts. AI Mirror still exists to structurally eliminate two failure modes: sycophancy and hallucination (a finding publishes only with a backend-verified quote citing a real event / message ID) and pendulum overcorrection (an independent critic pass whose register is candid, warm-neutral, and evidence-first).
 
-> **Status:** v2 — this repo is the actual running system, not a build spec. The original
-> spec-kernel that seeded v1 is preserved at `docs/SPEC.md`; the v2 design rationale is
-> `docs/DESIGN-V2_2026-07-02.md`.
+> **Status:** v3 — Electron shell, loopback FastAPI sidecar, normalized event store, data-driven lenses.
 
-## Why v2 exists
+## Epistemic contract
 
-v1's analysis was a single LLM call over recent messages: it could flatter, it could invent
-"evidence," and when challenged it had nothing to stand on. v2 makes both failure modes
-structural non-options:
+No finding publishes without a verified message ID. The evidence gate checks that the cited `event_id` exists and that the quote is a verbatim or normalized substring of that event. The critic is a separate LLM call and can demote a finding, including for pendulum overcorrection.
 
-- **Grounded claims.** Every report block carries claims with evidence quotes citing real
-  message ids. The backend verifies each quote against the actual message row; invented
-  quotes are discarded and the claim is demoted and tagged `ungrounded`. Evidence chips in
-  the UI link to the real conversation.
-- **Adversarial review.** A second, independent LLM pass tries to *refute* the draft —
-  sycophancy, overreach, unsupported psychology, tone drift. Its verdicts ship with the
-  report as a first-class "Adversarial Review" block, and high-severity objections demote
-  the claims they hit. Register contract: candid, warm-neutral, evidence-first.
-- **Temporal engine.** Deterministic monthly epoch tables (SQL, no LLM) + cached LLM epoch
-  profiles + synthesized trajectories where extrapolated points are explicitly marked
-  `SYNTHETIC` with confidence bands. Growth claims reason from the tables, not vibes.
-- **Meta-analysis.** Compare mirror runs over time: stable traits (test-retest), genuine
-  change, and narrative variance (model noise dressed as change).
-- **Unrealized opportunities.** Dropped threads (conversations that ended on your open
-  question), aptitudes never exploited, cross-domain transfer you haven't made.
-- **Honest empty states.** No LLM configured → an explicit NOT-ANALYZED banner, never
-  placeholder prose styled like insight.
+## Tomorrow-morning launch (Electron + staged Lexar corpora)
 
-## Fable mode (tiered models)
+These steps assume the staged folders are already on the machine at `/Volumes/Lexar/JarvisData/ai-mirror-data/`.
 
-`FABLE_MODE=true` (or `{"fable": true}` per request) routes **scaffold** work
-(conversation summaries, epoch profiles, KG extraction) to a fast model and **hard** work
-(report synthesis, trajectories, meta-analysis, the adversarial critique) to the strongest
-one:
-
-| tier | default model |
-|---|---|
-| scaffold | `claude-sonnet-4-6` |
-| hard | `claude-fable-5` |
-
-Configurable via `SCAFFOLD_MODEL` / `HARD_MODEL`. Off → single `LLM_MODEL` everywhere.
-
-## LLM providers
-
-`claude_cli` (default) shells out to a local `claude` binary — subscription OAuth, zero API
-keys on disk, fully local-first. Also supported: `anthropic`, `openai`, `grok`/`xai`,
-`ollama` (local models).
-
-## Local source connectors
-
-For AI tools that write conversation logs on this machine, the system pulls its
-own inputs — no manual export/upload. (Hosted platforms — ChatGPT, Claude.ai,
-Grok, Gemini, Perplexity — expose no conversation-history API; their data
-arrives via their official export flows and `POST /ingest`. No scraping or
-session-cookie workarounds, by design.)
+1. Create the Python 3.12 virtualenv and install the backend:
 
 ```bash
-curl -X POST localhost:8000/ingest/remote -H 'Content-Type: application/json' \
-  -d '{"connector": "claude_code", "limit": 50}'
+cd backend
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cd ..
 ```
 
-Connectors: `claude_code` (`~/.claude/projects/**/*.jsonl`), `openclaw` (OpenClaw v3
-session logs), `path` (any directory **under the `INGEST_ALLOWED_ROOTS` allow-list** —
-anything outside is rejected). Manual exports still work via `POST /ingest` for ChatGPT,
-Claude, Grok, Gemini, Perplexity, and local models.
-
-## Quick start (native, local-first)
+2. Copy environment defaults and set the model IDs from your local config (the code reads models only from the environment):
 
 ```bash
-cp .env.example .env                      # default provider: claude_cli
-cd backend && python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
-# in another shell:
-cd frontend && npm install && npm run dev # http://localhost:5173
+cp .env.example .env
+# edit LLM_PROVIDER and LLM_MODEL (and SCAFFOLD_MODEL / HARD_MODEL if fable mode is on)
 ```
 
-Docker (API-key providers; the `claude_cli` provider needs the native run):
+3. Install Node dependencies and build the renderer plus Electron main process:
 
 ```bash
-docker compose up --build backend
-docker compose --profile frontend up     # optional UI container
-docker compose --profile neo4j up        # optional graph mirror
-docker compose --profile local-llm up    # optional Ollama
+npm install
+npm --prefix frontend install
+npm run frontend:build
+npm run electron:build
 ```
 
-## Endpoints (v2)
+4. Launch the desktop app:
 
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/ingest` | Upload + parse exported conversation archives |
-| POST | `/ingest/remote` | Pull inputs from local sources (allow-listed roots) |
-| POST | `/reports/full-mirror` | Full Mirror report — claims, verified evidence, critique |
-| POST | `/reports/advanced-abstract` | Abstract synthesis (same grounding contract) |
-| POST | `/reports/meta-analysis` | Compare the last N mirror runs |
-| POST | `/focus-lens` | Natural-language selective analysis |
-| GET  | `/temporal/epochs` | Deterministic epoch tables + LLM epoch profiles |
-| POST | `/temporal/refresh` | Recompute stats, profile new epochs |
-| POST/GET | `/temporal/trajectories` | Synthesize / fetch observed+extrapolated series |
-| GET  | `/dashboard/summary` | Last-run panel + gauges |
-| POST | `/chat/history` | Chat over your history (vector retrieval) |
-| GET  | `/export-guide` | Per-platform export instructions |
+```bash
+npm start
+```
 
-Full schemas: Swagger UI at `/docs` on the running backend.
+5. On the first-run sheet, choose the staged folders with the native pickers:
+
+- `claude/` under `/Volumes/Lexar/JarvisData/ai-mirror-data/`
+- `grokbot/` under `/Volumes/Lexar/JarvisData/ai-mirror-data/`
+
+The renderer never sees those filesystem paths. Electron maps each picked folder to an opaque `source_id`, registers it with the loopback sidecar, and reads the corpus in place. SQLite and settings live in Electron `userData`.
+
+6. After counts appear, open the desk. Use **Replay tour** in Settings if you want the six-step walkthrough again. **Don't show again** persists `tour.dismissed: true`.
+
+The FastAPI sidecar binds only to `127.0.0.1`. If it crashes, Electron restarts it once, then shows a local recovery sheet.
+
+## Web preview (optional)
+
+```bash
+cd backend && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+# another shell:
+cd frontend && npm run dev   # http://127.0.0.1:5173
+```
+
+Folder picking requires the Electron app. The web preview can read an already-registered corpus.
 
 ## Architecture
 
-- **Backend** — FastAPI + SQLAlchemy 2.0 (async) + SQLite. Analysis engine v2 in
-  `backend/app/services/analysis_v2.py` (grounding gate, corpus assembly, critique,
-  meta-analysis) and `temporal.py` (epoch stats/profiles/trajectories).
-- **Vector store** — ChromaDB embedded (bundled local embedding model).
-- **Knowledge graph** — SQLite triples (Neo4j optional write-mirror).
-- **Frontend** — React 19 + Vite + TS + Tailwind, sci-fi HUD. Claims, confidence badges,
-  verified-evidence links, critique panel, trajectory sparklines (observed solid /
-  synthetic dashed + band).
+- **Core** — `backend/app/core/` holds the durable `Event` schema, `SourceAdapter` protocol, mandatory pre-store redactor, and idempotent streaming `EventStore`.
+- **Adapters** — `claude_code_v2` (Dec 2026 `session-owner` logs and July 2026 headers) and `grokbot` (staged JSONL + `manifest.json`, plus legacy `{position, role, message}`).
+- **Lenses** — YAML definitions in `backend/app/lenses/` for the ten late-2026 lenses. Every lens requires verified `event_id` citations.
+- **Providers** — `claude_cli`, `grok_cli` (`grok -p --disable-web-search --no-plan --output-format plain`), `anthropic`, `openai`, `xai`, `ollama`. Model IDs come from config.
+- **Analysis** — `EvidenceGate` then independent `CriticBackend`.
+- **Desktop** — `electron/main.ts` with `contextIsolation`, no Node in the renderer, sandbox, strict CSP, and an allowlisted preload bridge.
+- **UI** — Evidence Desk: archival paper, cobalt citations, ochre critic objections.
+
+ChromaDB is optional and lazy (`CHROMA_ENABLED=true`). Neo4j is off the default first-run path (`NEO4J_ENABLED=true` to opt in). Empty signed `thinking` blobs are stored as `thinking_ref(empty=true)` and excluded from prompts and embeddings.
+
+## Tests
+
+Automated unit, integration, typecheck, and build tests only. Do not run the full mirror analysis pipeline on a user corpus as part of QA.
+
+```bash
+cd backend && .venv/bin/pytest
+cd ../frontend && npx tsc --noEmit && npm run build
+cd .. && npm run electron:check && npm run test:electron
+```
 
 ## License
 

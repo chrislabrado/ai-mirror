@@ -214,20 +214,13 @@ async def _persist_knowledge_graph(
     return entity_upserted, rel_upserted
 
 
-FULL_MIRROR_BLOCKS: list[tuple[str, str]] = [
-    ("executive_summary", "Executive Summary"),
-    ("cognitive_style", "Cognitive Style"),
-    ("strengths", "Strengths"),
-    ("weaknesses", "Weaknesses"),
-    ("psychology", "Psychological Profile"),
-    ("neurodivergence_signals", "Neurodivergence Signals"),
-    ("aptitudes", "Aptitudes"),
-    ("recurring_themes", "Recurring Themes"),
-    ("growth_arc", "Growth Arc Over Time"),
-    ("blind_spots", "Blind Spots"),
-    ("unrealized_opportunities", "Unrealized Opportunities"),
-    ("actionable_insights", "Actionable Insights"),
-]
+def _lens_blocks() -> list[tuple[str, str]]:
+    from app.lenses.registry import list_lenses
+
+    return [(lens["id"], lens["title"]) for lens in list_lenses()]
+
+
+FULL_MIRROR_BLOCKS: list[tuple[str, str]] = []  # populated from the lens registry at call time
 
 META_ANALYSIS_BLOCKS: list[tuple[str, str]] = [
     ("stability_map", "Stability Map"),
@@ -524,28 +517,24 @@ async def _generate_report(
 
 
 async def run_full_mirror(*, db: AsyncSession, request: ReportRequest) -> ReportResponse:
-    system_prompt = (
-        "You are AI Mirror, a privacy-first self-reflection engine. You analyse "
-        "the user's own AI conversation history and produce evidence-based "
-        "insights about their thinking patterns, strengths, weaknesses, psychology, "
-        "neurodivergence signals, and aptitudes. Be specific and grounded strictly "
-        "in the provided corpus. Register contract: candid, warm-neutral, "
-        "evidence-first — flattery and harshness are both failures. Weaknesses get "
-        "the same evidentiary rigor as strengths. Output JSON only."
+    from app.lenses.registry import load_lenses
+
+    lenses = load_lenses()
+    blocks = _lens_blocks()
+    system_prompt = "\n\n".join(
+        f"LENS {lens['id']}: {lens.get('system') or ''}" for lens in lenses.values()
     )
     return await _generate_report(
-        db, "full_mirror", "Full Mirror Analysis", FULL_MIRROR_BLOCKS, request, system_prompt,
-        extract_kg=True,
+        db, "full_mirror", "Evidence Desk", blocks, request, system_prompt,
+        extract_kg=False,
     )
 
 
 async def run_advanced_abstract(*, db: AsyncSession, request: ReportRequest) -> ReportResponse:
-    system_prompt = (
-        "You are AI Mirror operating in Advanced Abstract mode. Produce a "
-        "high-level synthesis: meta-patterns, conceptual lattice, philosophical "
-        "signature, inner-dialogue motifs, and symbolic compression. Stay grounded "
-        "in the corpus. Output JSON only."
-    )
+    from app.lenses.registry import get_lens
+
+    lens = get_lens("unrealized_opportunities")
+    system_prompt = str(lens.get("system") or "")
     return await _generate_report(
         db, "advanced_abstract", "Advanced Abstract Analysis", ABSTRACT_BLOCKS, request, system_prompt
     )

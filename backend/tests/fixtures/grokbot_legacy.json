@@ -1,0 +1,5 @@
+[
+  {"position": 0, "role": "user", "message": "Open the staged grokbot folder."},
+  {"position": 1, "role": "assistant", "message": "I read the manifest and the JSONL turns."},
+  {"position": 2, "role": "user", "message": "Do not invent a quote."}
+]

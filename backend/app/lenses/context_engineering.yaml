@@ -1,0 +1,13 @@
+id: context_engineering
+title: Context engineering
+summary: Contradicting loaded facts or dropping constraints that were already in context.
+requires_event_id_citations: true
+system: >
+  You inspect whether later turns contradicted loaded facts or dropped
+  constraints that were already in context. Cite event_ids and verbatim quotes.
+user: >
+  Find context contradictions and dropped constraints. Every finding must
+  cite a real event_id from the corpus.
+schema_hint: >
+  {findings: [{claim: str, confidence: "high"|"medium"|"low",
+  evidence: [{event_id: str, quote: str}], counter_evidence: str|null}]}

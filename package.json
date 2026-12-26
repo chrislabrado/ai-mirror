@@ -1,0 +1,21 @@
+{
+  "name": "evidence-desk",
+  "private": true,
+  "version": "3.0.0",
+  "description": "AI Mirror Evidence Desk — local-first Electron app",
+  "main": "electron/dist/main.js",
+  "scripts": {
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "electron:build": "tsc -p electron/tsconfig.json",
+    "electron:check": "tsc -p electron/tsconfig.json --noEmit --pretty false",
+    "dev": "npm run frontend:build && npm run electron:build && VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .",
+    "start": "npm run frontend:build && npm run electron:build && electron .",
+    "test:electron": "node --test electron/security.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "electron": "^33.3.1",
+    "typescript": "^5.7.2"
+  }
+}

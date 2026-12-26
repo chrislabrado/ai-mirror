@@ -19,42 +19,47 @@ class Settings(BaseSettings):
 
     # --- App ---
     app_env: Literal["local", "dev", "prod"] = "local"
-    app_name: str = "AI Mirror"
-    app_version: str = "1.1.0"
+    app_name: str = "Evidence Desk"
+    app_version: str = "3.0.0"
 
     # --- Persistence ---
+    data_dir: str = "./data"
     database_url: str = "sqlite+aiosqlite:///./data/ai_mirror.db"
+    event_store_path: str = "./data/events.db"
     chroma_persist_dir: str = "./data/chroma"
+    chroma_enabled: bool = False
 
-    # --- Neo4j ---
+    # --- Neo4j (opt-in; never on the default first-run path) ---
+    neo4j_enabled: bool = False
     neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"
     neo4j_password: str = "ai_mirror_local"
 
     # --- LLM ---
-    llm_provider: Literal["openai", "anthropic", "grok", "xai", "ollama", "claude_cli"] = "claude_cli"
-    llm_model: str = "claude-sonnet-4-6"
+    llm_provider: Literal[
+        "openai", "anthropic", "grok", "xai", "ollama", "claude_cli", "grok_cli"
+    ] = "claude_cli"
+    llm_model: str = ""
     openai_api_key: str | None = None
     anthropic_api_key: str | None = None
     xai_api_key: str | None = None
     xai_base_url: str = "https://api.x.ai/v1"
     ollama_base_url: str = "http://localhost:11434"
     claude_cli_bin: str = "claude"
+    grok_cli_bin: str = "grok"
 
     # --- Fable mode (tiered models) ---
-    # When on, "scaffold" calls (summaries, epoch profiles, extraction) use scaffold_model
-    # and "hard" calls (synthesis, trajectories, meta-analysis, critique) use hard_model.
     fable_mode: bool = False
-    scaffold_model: str = "claude-sonnet-4-6"
-    hard_model: str = "claude-fable-5"
+    scaffold_model: str = ""
+    hard_model: str = ""
     llm_max_concurrency: int = 3
 
-    # --- Remote ingestion ---
-    # Colon-separated roots the /ingest/remote connector may read from.
+    # --- Local ingestion ---
     ingest_allowed_roots: str = "~/.claude/projects:~/.openclaw/agents"
 
     # --- HTTP ---
-    cors_origins: str = "http://localhost:5173,http://localhost:4173"
+    bind_host: str = "127.0.0.1"
+    cors_origins: str = "http://localhost:5173,http://localhost:4173,http://127.0.0.1:5173"
 
     # --- Limits ---
     max_upload_mb: int = Field(default=512, description="Per-file upload cap.")

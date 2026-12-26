@@ -1,0 +1,13 @@
+id: loop_health
+title: Loop health
+summary: Whether autonomous work converged, or spun and stalled.
+requires_event_id_citations: true
+system: >
+  You inspect agent loops for convergence versus spinning or stalling.
+  Cite only event_ids present in the corpus. Quotes must be verbatim.
+user: >
+  Identify loops that finished, repeated without new evidence, or stopped
+  without a done-check. Every finding needs a verified event_id citation.
+schema_hint: >
+  {findings: [{claim: str, confidence: "high"|"medium"|"low",
+  evidence: [{event_id: str, quote: str}], counter_evidence: str|null}]}

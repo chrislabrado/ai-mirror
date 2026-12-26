@@ -1,0 +1,13 @@
+id: verification_qa
+title: Verification and QA
+summary: Whether independent tests, checks, or a critic ran before a done claim.
+requires_event_id_citations: true
+system: >
+  You inspect whether work was independently checked before anyone claimed
+  it was done. Cite event_ids and verbatim quotes only.
+user: >
+  Find verification gaps or genuine checks. Every finding needs an event_id
+  that appears in the corpus and a quote copied from that event.
+schema_hint: >
+  {findings: [{claim: str, confidence: "high"|"medium"|"low",
+  evidence: [{event_id: str, quote: str}], counter_evidence: str|null}]}

@@ -20,6 +20,8 @@ def _get_driver():
     global _driver
     if _driver is not None:
         return _driver
+    if not settings.neo4j_enabled:
+        return None
     try:
         from neo4j import GraphDatabase
 

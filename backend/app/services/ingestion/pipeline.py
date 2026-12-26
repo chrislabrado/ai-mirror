@@ -239,6 +239,9 @@ async def _persist_conversation(
         if existing.scalar_one_or_none() is not None:
             return False
 
+    from app.core.redact import redact_obj, redact_text
+    from app.config import settings
+
     conv = Conversation(
         source_id=source_id,
         external_id=nconv.external_id,
@@ -246,7 +249,7 @@ async def _persist_conversation(
         started_at=nconv.started_at,
         ended_at=nconv.ended_at,
         message_count=len(nconv.messages),
-        raw_metadata=nconv.raw_metadata,
+        raw_metadata=redact_obj(nconv.raw_metadata) if nconv.raw_metadata else None,
     )
     db.add(conv)
     await db.flush()
@@ -256,9 +259,9 @@ async def _persist_conversation(
             conversation_id=conv.id,
             sequence=m.sequence,
             role=m.role,
-            content=m.content,
+            content=redact_text(m.content),
             message_at=m.message_at,
-            raw_metadata=m.raw_metadata,
+            raw_metadata=redact_obj(m.raw_metadata) if m.raw_metadata else None,
         )
         for m in nconv.messages
     ]
@@ -266,6 +269,8 @@ async def _persist_conversation(
     await db.flush()  # ensures .id is populated on every Message
 
     # --- Push messages into ChromaDB for semantic retrieval ---
+    if not settings.chroma_enabled:
+        return True
     try:
         from app.services.embeddings import upsert_messages  # lazy import
 
@@ -283,7 +288,7 @@ async def _persist_conversation(
 
         for msg in persisted_messages:
             ids.append(f"msg-{msg.id}")
-            documents.append(msg.content[:_CHROMA_DOC_MAX])
+            documents.append(redact_text(msg.content)[:_CHROMA_DOC_MAX])
             meta: dict = {
                 "message_id": msg.id,
                 "conversation_id": conv.id,

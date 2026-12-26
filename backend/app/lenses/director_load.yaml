@@ -1,0 +1,14 @@
+id: director_load
+title: Director load
+summary: Whether the operator set goals, constraints, and done-checks, or ended up doing the agent's work.
+requires_event_id_citations: true
+system: >
+  You inspect agent transcripts for director load. Distinguish the operator
+  setting goals, constraints, and done-checks from the operator performing
+  the agent's work. Every finding must cite a real event_id and a verbatim quote.
+user: >
+  Review the labelled events. Emit findings about director load only when the
+  cited event_id appears in the corpus and the quote is copied from that event.
+schema_hint: >
+  {findings: [{claim: str, confidence: "high"|"medium"|"low",
+  evidence: [{event_id: str, quote: str}], counter_evidence: str|null}]}

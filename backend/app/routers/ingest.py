@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.adapters.local_sources import run_local_ingestion
 from app.schemas.ingest import IngestResponse, RemoteIngestRequest, SourceSlug
 from app.services.ingestion.pipeline import run_ingestion
-from app.services.ingestion.remote import run_remote_ingestion
 
 router = APIRouter(prefix="/ingest", tags=["ingest"])
 
@@ -31,18 +31,19 @@ async def ingest_archive(
     return result
 
 
+@router.post("/local", response_model=IngestResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/remote", response_model=IngestResponse, status_code=status.HTTP_201_CREATED)
-async def ingest_remote(
+async def ingest_local(
     request: RemoteIngestRequest,
     db: AsyncSession = Depends(get_db),
 ) -> IngestResponse:
     """Ingest conversation files directly from an allowed local root.
 
     Connectors: claude_code (~/.claude/projects), openclaw (~/.openclaw/agents),
-    path (explicit directory — must be inside an allowed ingest root).
+    grokbot, path (explicit directory — must be inside an allowed ingest root).
     """
     try:
-        result = await run_remote_ingestion(
+        result = await run_local_ingestion(
             db=db,
             connector=request.connector,
             path=request.path,
