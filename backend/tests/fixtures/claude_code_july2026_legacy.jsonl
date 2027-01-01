@@ -1,0 +1,3 @@
+{"type":"summary","sessionId":"sess-july-2026","permissionMode":"default","timestamp":"2026-07-02T09:00:00Z"}
+{"type":"user","sessionId":"sess-july-2026","uuid":"ju1","parentUuid":null,"timestamp":"2026-07-02T09:00:01Z","message":{"role":"user","content":"Summarise the grounding gate."}}
+{"type":"assistant","sessionId":"sess-july-2026","uuid":"ja1","parentUuid":"ju1","timestamp":"2026-07-02T09:00:02Z","message":{"role":"assistant","content":[{"type":"thinking","thinking":"Need the verify_claims path."},{"type":"text","text":"The backend verifies each quote against the stored message row."}]}}

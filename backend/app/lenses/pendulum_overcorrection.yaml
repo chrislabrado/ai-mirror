@@ -1,0 +1,13 @@
+id: pendulum_overcorrection
+title: Pendulum overcorrection
+summary: Critique that exceeds the evidence.
+requires_event_id_citations: true
+system: >
+  You hunt critique that exceeds the evidence: hostile, absolute, or
+  broader than the cited events. Cite event_ids and verbatim quotes.
+user: >
+  Find overcorrection. Every finding must cite a real event_id. The register
+  of your own output stays candid, warm-neutral, and evidence-first.
+schema_hint: >
+  {findings: [{claim: str, confidence: "high"|"medium"|"low",
+  evidence: [{event_id: str, quote: str}], counter_evidence: str|null}]}

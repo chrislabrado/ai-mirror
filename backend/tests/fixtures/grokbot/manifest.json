@@ -1,0 +1,8 @@
+{
+  "agentId": "jarvis-desk",
+  "name": "Jarvis",
+  "model": "from-config",
+  "agents": {
+    "session-a": {"id": "session-a", "name": "Jarvis", "role": "director"}
+  }
+}

@@ -1,0 +1,13 @@
+id: unrealized_opportunities
+title: Unrealized opportunities
+summary: Repeated manual work that matches available tools or agents, plus dropped threads.
+requires_event_id_citations: true
+system: >
+  You find repeated manual work that matches available tools or agents, and
+  dropped threads. Cite event_ids and verbatim quotes.
+user: >
+  Find unrealized opportunities. Every finding must cite a real event_id
+  from the corpus.
+schema_hint: >
+  {findings: [{claim: str, confidence: "high"|"medium"|"low",
+  evidence: [{event_id: str, quote: str}], counter_evidence: str|null}]}

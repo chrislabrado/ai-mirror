@@ -1,0 +1,3 @@
+{"type":"session-owner","accountUuid":"acct-SECRET-111","organizationUuid":"org-SECRET-222","credential":"raw-credential-value","via":"cli","sessionId":"sess-redact-001"}
+{"type":"user","sessionId":"sess-redact-001","uuid":"ru1","timestamp":"2026-12-22T08:00:00Z","message":{"role":"user","content":"Tokens: sk-testSECRETKEY123456 xai-testSECRETKEY123456 ghp_abcdefghijklmnopqrstuvwxyz1234 github_pat_abcdefghijklmnopqrstuvwxyz Bearer tok_live_ABCDEFG123456 xoxb-1234567890-abcdef"}}
+{"type":"assistant","sessionId":"sess-redact-001","uuid":"ra1","timestamp":"2026-12-22T08:00:02Z","message":{"role":"assistant","content":[{"type":"text","text":"-----BEGIN RSA PRIVATE KEY-----\nMIIFakeKeyMaterialForRedactionTestOnly\n-----END RSA PRIVATE KEY-----"}]}}

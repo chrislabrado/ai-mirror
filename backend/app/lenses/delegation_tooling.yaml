@@ -1,0 +1,13 @@
+id: delegation_tooling
+title: Delegation and tooling
+summary: Tool and MCP delegation, and whether returned results were used faithfully.
+requires_event_id_citations: true
+system: >
+  You inspect tool and MCP delegation. Check whether the operator handed work
+  to a tool and whether the return was used faithfully. Cite event_ids.
+user: >
+  Find delegation and return-fidelity findings. Each finding must cite a real
+  event_id and a verbatim quote from that event.
+schema_hint: >
+  {findings: [{claim: str, confidence: "high"|"medium"|"low",
+  evidence: [{event_id: str, quote: str}], counter_evidence: str|null}]}

@@ -8,7 +8,7 @@ services:
     container_name: ai-mirror-backend
     restart: unless-stopped
     ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     environment:
       - APP_ENV=${APP_ENV:-local}
       - DATABASE_URL=sqlite+aiosqlite:////app/data/ai_mirror.db
@@ -26,11 +26,11 @@ services:
       - CHROMA_TELEMETRY_DISABLED=true
       - LLM_PROVIDER=${LLM_PROVIDER:-openai}
       - FABLE_MODE=${FABLE_MODE:-false}
-      - SCAFFOLD_MODEL=${SCAFFOLD_MODEL:-claude-sonnet-4-6}
-      - HARD_MODEL=${HARD_MODEL:-claude-fable-5}
+      - SCAFFOLD_MODEL=${SCAFFOLD_MODEL:-}
+      - HARD_MODEL=${HARD_MODEL:-}
       - LLM_MAX_CONCURRENCY=${LLM_MAX_CONCURRENCY:-3}
       - INGEST_ALLOWED_ROOTS=${INGEST_ALLOWED_ROOTS:-/ingest-sources}
-      - LLM_MODEL=${LLM_MODEL:-gpt-4o-mini}
+      - LLM_MODEL=${LLM_MODEL:-}
       - EMBEDDING_PROVIDER=${EMBEDDING_PROVIDER:-openai}
       - EMBEDDING_MODEL=${EMBEDDING_MODEL:-text-embedding-3-small}
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173,http://localhost:4173}
